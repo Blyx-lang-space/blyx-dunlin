@@ -1,0 +1,41 @@
+use std::cli;
+use std::text;
+use std::buffer;
+use dunlin;
+
+fn batch_numbers(raw: str) -> vector {
+    if raw == "[]" { return []; }
+    let parts = text_split(raw, ",");
+    let mut result = buffer_fill(args_len(parts), 0.0);
+    let mut i = 0;
+    while i < args_len(parts) {
+        let part = args_at(parts, i);
+        if !text_is_number(part) { return []; }
+        result = buffer_set(result, i, text_number(part));
+        i += 1;
+    }
+    result
+}
+
+pub fn dunlin_batch_header() -> str { "parents\tchildren" }
+
+// A leading zero marks success. Nonzero status identifies a recoverable input problem.
+pub fn dunlin_batch_record(row: str) -> vector {
+    let fields = text_split(row, "\t");
+    if args_len(fields) != 2 { return [-1]; }
+    let raw_parents = text_trim(args_at(fields, 0));
+    let parents = batch_numbers(raw_parents);
+    if len(parents) == 0 && raw_parents != "[]" { return [1]; }
+    let raw_children = text_trim(args_at(fields, 1));
+    let children = batch_numbers(raw_children);
+    if len(children) == 0 && raw_children != "[]" { return [2]; }
+    let result = dunlin_check(parents, children);
+    if len(result) == 0 { return [-2]; }
+    let mut receipt = buffer_fill(len(result) + 1, 0.0);
+    let mut i = 0;
+    while i < len(result) {
+        receipt = buffer_set(receipt, i + 1, at(result, i));
+        i += 1;
+    }
+    receipt
+}
